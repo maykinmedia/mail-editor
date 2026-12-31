@@ -115,12 +115,14 @@ class MailTemplateAdmin(admin.ModelAdmin):
 
     def get_type_display(self, obj):
         conf = settings.TEMPLATES.get(obj.template_type)
+        if conf is None:
+            return obj.template_type
         return conf.get("name")
 
     get_type_display.short_description = _("Template Type")
 
     def get_description(self, obj):
-        conf = settings.TEMPLATES.get(obj.template_type)
+        conf = settings.TEMPLATES.get(obj.template_type, {})
         return conf.get("description")
 
     get_description.short_description = _("Type Description")

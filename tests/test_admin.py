@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from django_webtest import WebTest
 
+from mail_editor.admin import MailTemplateAdmin
 from mail_editor.helpers import find_template
 from mail_editor.models import MailTemplate
 
@@ -55,6 +56,24 @@ class AdminTestCase(WebTest):
         form["q"] = "not_found"
         response = form.submit()
         self.assertEqual([], list(response.context["cl"].queryset.all()))
+
+    def test_changelist_view__removed_template_type(self):
+        find_template("test_template")
+        MailTemplate.objects.create(
+            template_type="removed", subject="Old subject", body="Old body"
+        )
+        url = reverse("admin:mail_editor_mailtemplate_changelist")
+
+        response = self.app.get(url, user=self.super_user)
+
+        self.assertContains(response, "Old subject")
+        self.assertContains(response, "Test description")
+
+    def test_type_display__removed_template_type(self):
+        template = MailTemplate(template_type="removed")
+        admin = MailTemplateAdmin(MailTemplate, None)
+
+        self.assertEqual(admin.get_type_display(template), "removed")
 
     def test_changelist_view__reset_template_action(self):
         template = find_template("test_template")
